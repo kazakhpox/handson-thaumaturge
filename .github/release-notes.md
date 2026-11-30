@@ -1,5 +1,8 @@
 Thaumaturge's arcane workbench and research table open right in the world, as the crafting table of Hands-On Vanilla does.
 
+**New in 0.2.3:**
+- Research table: over the hotbar only the scribing tools and research notes from the inventory (and one empty place to put things back), so a full inventory no longer covers the table. The hotbar stays whole.
+
 **New in 0.2.2:**
 - Research table: the drawer of vials really holds still once it is out (it stepped back and forth every frame); the camera stands over the middle of the table.
 - Built for NeoForge 21.1.265.
@@ -21,6 +24,9 @@ Thaumaturge's arcane workbench and research table open right in the world, as th
 Sneaking + use keeps Thaumaturge's own screen. The recipe book's textures come from Hands-On Vanilla by Pocky (MIT, see THIRD_PARTY_NOTICES.txt).
 
 ---
+
+**Новое в 0.2.3:**
+- Стол исследований: над хотбаром из инвентаря показываются только письменные принадлежности и записки исследований (и одно пустое место, чтобы положить вещь обратно), так что полный инвентарь больше не закрывает стол. Хотбар показывается целиком.
 
 **Новое в 0.2.2:**
 - Стол исследований: выдвинутый ящик с пробирками теперь действительно стоит на месте (каждый кадр он чуть отъезжал и возвращался), камера стоит по центру стола.
