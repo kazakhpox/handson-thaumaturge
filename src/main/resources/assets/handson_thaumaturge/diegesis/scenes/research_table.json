@@ -5,12 +5,12 @@
   "idle_visible": false,
   "camera": {
     "position": [
-      6,
+      8,
       35,
       -17.5
     ],
     "target": [
-      6,
+      8,
       11,
       5
     ],
