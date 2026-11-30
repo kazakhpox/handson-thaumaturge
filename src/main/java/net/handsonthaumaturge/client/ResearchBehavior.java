@@ -742,8 +742,10 @@ public final class ResearchBehavior implements StationBehavior {
         } else {
             drawerFlip = 0.0F;
         }
-        float target = drawerWanted ? 1.0F : 0.0F;
-        drawer = Math.max(0.0F, Math.min(1.0F, drawer + (target > drawer ? dt : -dt) / DRAWER_TIME));
+        // Towards the end wanted and no further: stepping back whenever it is not below the target bounced it between 1 and
+        // 1 - dt / DRAWER_TIME every frame while out (that shook it).
+        float step = dt / DRAWER_TIME;
+        drawer = drawerWanted ? Math.min(1.0F, drawer + step) : Math.max(0.0F, drawer - step);
         // Moved only when it has moved: a node told where to be every frame shook (each move restarts its own easing).
         if (drawer == placedDrawer) {
             return;
