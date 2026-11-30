@@ -34,6 +34,13 @@ neoForge {
         minecraftVersion = project.parchment_minecraft_version
     }
 
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    // Only this mod in the usual runs: the dev-only shots mod (below) needs Thaumaturge's jar to compile.
     runs {
         client {
             client()
@@ -50,18 +57,27 @@ neoForge {
         }
         configureEach {
             logLevel = org.slf4j.event.Level.INFO
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
+            if (name != 'shots') {
+                loadedMods = [mods."${mod_id}"]
+            }
         }
     }
 }
 
+// Dev runs only, never in the jar or the published dependencies.
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
     implementation "maven.modrinth:diegesis-api:${diegesis_version}"
+    // Thaumaturge is not on a maven: with its jar at libs/thaumaturge.jar runClient starts with it (and what it needs).
+    if (file('libs/thaumaturge.jar').exists()) {
+        localRuntime files('libs/thaumaturge.jar')
+        localRuntime "maven.modrinth:lithostitched:1.8.0-neoforge-21.1"
+        localRuntime "maven.modrinth:curios:yohfFbgD"
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
