@@ -42,7 +42,7 @@ the [Diegesis](https://modrinth.com/mod/diegesis-api) library in the spirit of
 | | Version |
 |---|---|
 | Minecraft | 1.21.1 |
-| NeoForge | 21.1.253 or newer |
+| NeoForge | 21.1.265 or newer |
 | Thaumaturge | 1.21.1 branch (1.1.x) |
 | Diegesis | 1.0.0-beta.14 or newer |
 

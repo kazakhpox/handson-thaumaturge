@@ -12,7 +12,7 @@ Thaumaturge's arcane workbench and research table open right in the world, as th
 - The mixing tray and its Combine button stand in front of the inkwell, in brass colours.
 - The camera shows the whole table.
 
-**Requires** (client and server): Minecraft 1.21.1, NeoForge 21.1.253 or newer, Thaumaturge (1.21.1), Diegesis 1.0.0-beta.14 or newer.
+**Requires** (client and server): Minecraft 1.21.1, NeoForge 21.1.265 or newer, Thaumaturge (1.21.1), Diegesis 1.0.0-beta.14 or newer.
 
 Sneaking + use keeps Thaumaturge's own screen. The recipe book's textures come from Hands-On Vanilla by Pocky (MIT, see THIRD_PARTY_NOTICES.txt).
 
@@ -30,4 +30,4 @@ Sneaking + use keeps Thaumaturge's own screen. The recipe book's textures come f
 - Смешивание и кнопка «Смешать» стоят перед чернильницей, в цвете латуни.
 - Камера показывает весь стол.
 
-**Нужны** (клиент и сервер): Minecraft 1.21.1, NeoForge 21.1.253+, Thaumaturge (1.21.1), Diegesis 1.0.0-beta.14+.
+**Нужны** (клиент и сервер): Minecraft 1.21.1, NeoForge 21.1.265+, Thaumaturge (1.21.1), Diegesis 1.0.0-beta.14+.
