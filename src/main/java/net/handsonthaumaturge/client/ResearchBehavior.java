@@ -70,6 +70,23 @@ public final class ResearchBehavior implements StationBehavior {
     private float clock;
 
     public ResearchBehavior(StationView view) {
+        view.setInventoryFilter(ResearchBehavior::forTable);
+    }
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> SCRIBING_TOOLS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, ResourceLocation.fromNamespaceAndPath("thaumaturge", "scribing_tools"));
+    private static final ResourceLocation RESEARCH_NOTE = ResourceLocation.fromNamespaceAndPath("thaumaturge", "research_note");
+
+    /**
+     * What of the inventory the table shows over the hotbar (which is always whole): what its two slots take, scribing tools (the
+     * table's own tag) and research notes (the item, or anything carrying a note), so a full inventory does not bury the table.
+     */
+    private static boolean forTable(ItemStack stack) {
+        if (stack.is(SCRIBING_TOOLS) || RESEARCH_NOTE.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
+            return true;
+        }
+        net.minecraft.core.component.DataComponentType<?> note = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.get(RESEARCH_NOTE);
+        return note != null && stack.has(note);
     }
 
     // ---- Where things are.
