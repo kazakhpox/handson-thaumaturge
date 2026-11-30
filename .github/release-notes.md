@@ -1,5 +1,9 @@
 Thaumaturge's arcane workbench and research table open right in the world, as the crafting table of Hands-On Vanilla does.
 
+**New in 0.2.2:**
+- Research table: the drawer of vials really holds still once it is out (it stepped back and forth every frame); the camera stands over the middle of the table.
+- Built for NeoForge 21.1.265.
+
 **New in 0.2.1:**
 - Arcane workbench: shift-clicking from the inventory puts a wand in the wand's place and a crystal in its primal's, before the grid. The crystals float just over the workbench's edges, each in a soft glow of its colour that brightens while the recipe burns it. The vis in the aura and the recipe's price are written on the workbench's top.
 - Research table: the drawer of vials no longer shakes; the camera stands where a player at the desk would; the out-of-ink note is written on the table in front of the parchment.
@@ -17,6 +21,10 @@ Thaumaturge's arcane workbench and research table open right in the world, as th
 Sneaking + use keeps Thaumaturge's own screen. The recipe book's textures come from Hands-On Vanilla by Pocky (MIT, see THIRD_PARTY_NOTICES.txt).
 
 ---
+
+**Новое в 0.2.2:**
+- Стол исследований: выдвинутый ящик с пробирками теперь действительно стоит на месте (каждый кадр он чуть отъезжал и возвращался), камера стоит по центру стола.
+- Собрано под NeoForge 21.1.265.
 
 **Новое в 0.2.1:**
 - Магический верстак: шифт-клик из инвентаря кладёт жезл в слот жезла, а кристалл в слот его аспекта, прежде чем в сетку. Кристаллы парят прямо над краями верстака, вокруг каждого мягкое свечение его цвета, ярче, когда рецепт его тратит. Вис в ауре и цена рецепта написаны на столешнице.
