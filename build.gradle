@@ -108,8 +108,10 @@ sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
 tasks.named('jar', Jar) {
+    // Worked out now, not when the jar is made: the configuration cache has no project to ask then.
+    def licenseName = "LICENSE_${mod_id}".toString()
     from('LICENSE') {
-        rename { "LICENSE_${mod_id}" }
+        rename { licenseName }
     }
 }
 
