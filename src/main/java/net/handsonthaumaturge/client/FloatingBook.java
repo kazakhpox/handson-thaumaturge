@@ -92,6 +92,11 @@ final class FloatingBook {
         return open > 0;
     }
 
+    /** How far open, eased as it is drawn: 0 shut, 1 open. */
+    float opened() {
+        return 1 - (1 - open) * (1 - open);
+    }
+
     void render(PoseStack pose, MultiBufferSource buffers, PagePainter painter, float bob) {
         if (open <= 0) {
             return;

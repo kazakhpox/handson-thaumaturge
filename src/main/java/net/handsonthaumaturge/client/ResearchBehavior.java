@@ -100,7 +100,7 @@ public final class ResearchBehavior implements StationBehavior {
     }
 
     /** Everything laid out on the table moves with the sheet to the middle of the two-block table. */
-    private static final String[] ON_TABLE = {"helper", "book", "help_prev", "help_next", "page_prev",
+    private static final String[] ON_TABLE = {"helper", "book", "page_prev",
             "page_next", "duplicate"};
     /** How far the middle of the whole table lies from the middle of the half the station stands on, scene pixels. */
     private static final Vector3f SHIFT = new Vector3f();
@@ -138,6 +138,10 @@ public final class ResearchBehavior implements StationBehavior {
         }
         for (String id : ON_TABLE) {
             view.node(id).ifPresent(node -> node.moveTo(SHIFT.x, SHIFT.y, SHIFT.z, 0.0F));
+        }
+        // The open book's page arrows, where the open book floats: aside, clear of the note's stand.
+        for (String id : new String[]{"help_prev", "help_next"}) {
+            view.node(id).ifPresent(node -> node.moveTo(SHIFT.x + BOOK_ASIDE, SHIFT.y, SHIFT.z, 0.0F));
         }
         for (int i = 0; i < CELLS; i++) {
             view.node("aspect_" + i).ifPresent(node -> node.moveTo(SHIFT.x, SHIFT.y, SHIFT.z, 0.0F));
@@ -624,8 +628,8 @@ public final class ResearchBehavior implements StationBehavior {
         }
         if (!inkReady(view)) {
             pose.pushPose();
-            // Written on the stand's board over the parchment, clear of it.
-            pose.translate(0.0F, LIFT + 0.03F, SHEET / 2.0F + 1.9F);
+            // Written across the parchment's top margin, over the hexes.
+            pose.translate(0.0F, LIFT + 0.03F, SHEET / 2.0F - 0.8F);
             TextPainter.drawFlat(pose, buffers, Component.translatable("gui.thaumaturge.research_table.no_ink.0"), 0.7F, 0xFFFF5555);
             pose.translate(0.0F, 0.0F, -1.0F);
             TextPainter.drawFlat(pose, buffers, Component.translatable("gui.thaumaturge.research_table.no_ink.1"), 0.7F, 0xFFFF5555);
@@ -751,7 +755,9 @@ public final class ResearchBehavior implements StationBehavior {
     private static final float STAND_TIME = 0.4F;
     /** The board's margins round the parchment, its own pixels: the sides and near edge, and the far edge (room for a word). */
     private static final float BOARD_RIM = 0.5F;
-    private static final float BOARD_HEAD = 2.6F;
+    private static final float BOARD_HEAD = 0.5F;
+    /** How far to the player's right of the shut book the open one floats, scene pixels (clear of the stand). */
+    private static final float BOOK_ASIDE = -6.0F;
     private float stand;
     private float placedStand = -1.0F;
 
@@ -971,7 +977,11 @@ public final class ResearchBehavior implements StationBehavior {
         if (player() == null) {
             return;
         }
+        pose.pushPose();
+        // It opens to the side of where it lies, so the note's stand does not hide it.
+        pose.translate(BOOK_ASIDE * guide.opened(), 0.0F, 0.0F);
         guide.render(pose, buffers, this::paintGuidePage, 0.25F * (float) Math.sin(clock * 1.6F));
+        pose.popPose();
     }
 
     private void paintGuidePage(PoseStack pose, MultiBufferSource buffers, int pageNumber) {
