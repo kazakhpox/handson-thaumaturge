@@ -121,11 +121,11 @@ public final class ShotDriver {
         then("drag 2", 3, () -> aimScreen(520, 400));
         then("drag 3", 3, () -> aimScreen(555, 330));
         then("drag 4", 3, () -> aimScreen(585, 285));
-        then("aim sheet", 2, () -> aimScreen(605, 262));
+        then("aim sheet", 2, () -> aimSheet(1.8F, -2.65F));
         then("held shot", 5, () -> shot("05_research_held"));
         then("write aspect", 30, ShotDriver::click);
         then("written shot", 5, () -> shot("06_research_written"));
-        then("aim book", 20, () -> aimScreen(790, 258));
+        then("aim book", 20, () -> aimNode("helper"));
         then("closed book shot", 5, () -> shot("06b_research_book_closed"));
         then("open book", 30, ShotDriver::click);
         then("book shot", 5, () -> shot("07_research_book"));
@@ -134,9 +134,9 @@ public final class ShotDriver {
         then("turning shot", 5, () -> shot("07b_research_book_turning"));
         then("turned wait", 20, () -> { });
         then("turned shot", 5, () -> shot("07c_research_book_turned"));
-        then("aim shut book", 5, () -> aimScreen(790, 258));
+        then("aim shut book", 5, () -> aimNode("helper"));
         then("close book", 10, ShotDriver::click);
-        then("aim corner", 10, () -> aimScreen(680, 318));
+        then("aim corner", 10, () -> aimSheet(-5.0F, -5.2F));
         then("corner shot", 5, () -> shot("07d_take_hover"));
         then("complete note", 1, () -> server(player -> completeNote(player.serverLevel())));
         // The completion animation frame by frame, for a GIF (tools/gif.py): a frame every tick for two and a half seconds.
@@ -145,7 +145,7 @@ public final class ShotDriver {
             then("seal frame " + i, 1, () -> shot(name));
         }
         then("sealed shot", 5, () -> shot("08b_note_sealed"));
-        then("aim sealed", 10, () -> aimScreen(603, 250));
+        then("aim sealed", 10, () -> aimSheet(1.5F, 0.0F));
         then("sealed hover shot", 5, () -> shot("08c_sealed_hover"));
         then("take sealed", 20, ShotDriver::click);
         then("taken check", 10, () -> server(player -> {
@@ -479,6 +479,22 @@ public final class ShotDriver {
             GLFW.glfwSetCursorPos(window, px, py);
             invoke("onMove", new Class<?>[]{long.class, double.class, double.class}, window, px, py);
         });
+    }
+
+    /** Puts the mouse over a point of the note's sheet, in the sheet's own pixels, wherever its stand holds it. */
+    private static void aimSheet(float x, float z) {
+        station().ifPresent(view -> view.node("sheet").ifPresent(node -> {
+            org.joml.Vector3f point = node.sceneMatrix().transformPosition(new org.joml.Vector3f(x, 0.04F, z));
+            aimAt(point.x, point.y, point.z);
+        }));
+    }
+
+    /** Puts the mouse over a node's own origin, wherever the station put it. */
+    private static void aimNode(String id) {
+        station().ifPresent(view -> view.node(id).ifPresent(node -> {
+            org.joml.Vector3f point = node.sceneMatrix().transformPosition(new org.joml.Vector3f(0.0F, 0.5F, 0.0F));
+            aimAt(point.x, point.y, point.z);
+        }));
     }
 
     /** The cursor to a point of the window, in its pixels (where a screenshot shows something). */

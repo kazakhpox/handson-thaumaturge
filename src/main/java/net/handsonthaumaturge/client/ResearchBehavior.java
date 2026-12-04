@@ -100,7 +100,7 @@ public final class ResearchBehavior implements StationBehavior {
     }
 
     /** Everything laid out on the table moves with the sheet to the middle of the two-block table. */
-    private static final String[] ON_TABLE = {"note", "note_take", "sheet", "helper", "book", "help_prev", "help_next", "page_prev",
+    private static final String[] ON_TABLE = {"helper", "book", "help_prev", "help_next", "page_prev",
             "page_next", "duplicate"};
     /** How far the middle of the whole table lies from the middle of the half the station stands on, scene pixels. */
     private static final Vector3f SHIFT = new Vector3f();
@@ -210,6 +210,7 @@ public final class ResearchBehavior implements StationBehavior {
         }
         centreOnTable(view);
         placedDrawer = -1.0F;
+        placedStand = -1.0F;
         view.node("sheet").ifPresent(node -> node.setPainter((pose, buffers, light) -> paintSheet(view, pose, buffers)));
         for (int i = 0; i < CELLS; i++) {
             int cell = i;
@@ -241,6 +242,7 @@ public final class ResearchBehavior implements StationBehavior {
     public void onOpen(StationView view) {
         centreOnTable(view);
         placedDrawer = -1.0F;
+        placedStand = -1.0F;
         held = null;
         helperOpen = false;
     }
@@ -267,6 +269,7 @@ public final class ResearchBehavior implements StationBehavior {
         view.node("note_take").ifPresent(node -> node.setEnabled(inUse && working));
         trail(view, dt);
         slideDrawer(view, dt);
+        standUp(view, dt);
         guide.frame(dt, helperOpen && view.isInUse());
         boolean using = view.isInUse() && ThaumClient.ready();
         for (int i = 0; i < CELLS; i++) {
@@ -514,15 +517,21 @@ public final class ResearchBehavior implements StationBehavior {
 
     // ---- The sheet's geometry: scene pixels on the table to the screen's sheet, and back.
 
-    private static Vector3f sheetCentre(StationView view) {
-        return new Vector3f(8.0F, 16.0F, 9.8F).add(SHIFT);
+    /** A point given in the sheet's own pixels (X and Z along it, Y off it) in the scene, wherever the stand holds the sheet. */
+    private static Vector3f onSheet(StationView view, float x, float y, float z) {
+        return view.node("sheet").map(node -> node.sceneMatrix().transformPosition(new Vector3f(x, y, z)))
+                .orElseGet(() -> new Vector3f(8.0F + x, 16.0F + y, 9.8F + z).add(SHIFT));
+    }
+
+    /** Where the cursor points on the sheet's plane, raised {@code height} off it, in the sheet's own pixels. */
+    private static java.util.Optional<Vector3f> cursorOnSheet(StationView view, float height) {
+        return view.pointerOn("sheet", height);
     }
 
     private static Object hexUnderCursor(StationView view) {
-        Vector3f centre = sheetCentre(view);
-        return view.cursorOn(centre.y + LIFT).map(point -> {
-            float lx = point.x - centre.x;
-            float lz = point.z - centre.z;
+        return cursorOnSheet(view, LIFT).map(point -> {
+            float lx = point.x;
+            float lz = point.z;
             if (Math.abs(lx) > SHEET / 2.0F || Math.abs(lz) > SHEET / 2.0F) {
                 return null;
             }
@@ -551,6 +560,9 @@ public final class ResearchBehavior implements StationBehavior {
     // ---- Painting.
 
     private void paintSheet(StationView view, PoseStack pose, MultiBufferSource buffers) {
+        if (stand > 0) {
+            paintStand(pose, buffers);
+        }
         Object note = note(view);
         if (note == null && view.isInUse()) {
             // No note: a pale sheet where one goes, breathing, so the place to put it is plain.
@@ -612,8 +624,8 @@ public final class ResearchBehavior implements StationBehavior {
         }
         if (!inkReady(view)) {
             pose.pushPose();
-            // Written on the table in front of the parchment, clear of it.
-            pose.translate(0.0F, LIFT + 0.03F, -SHEET / 2.0F - 0.9F);
+            // Written on the stand's board over the parchment, clear of it.
+            pose.translate(0.0F, LIFT + 0.03F, SHEET / 2.0F + 1.9F);
             TextPainter.drawFlat(pose, buffers, Component.translatable("gui.thaumaturge.research_table.no_ink.0"), 0.7F, 0xFFFF5555);
             pose.translate(0.0F, 0.0F, -1.0F);
             TextPainter.drawFlat(pose, buffers, Component.translatable("gui.thaumaturge.research_table.no_ink.1"), 0.7F, 0xFFFF5555);
@@ -658,7 +670,7 @@ public final class ResearchBehavior implements StationBehavior {
         if (!sealSounded && sealTime >= SEAL_AT + SEAL_TIME) {
             sealSounded = true;
             view.playSound(SoundEvents.WOOD_PLACE, "sheet", 0.8F, 0.7F);
-            view.spawnParticles(com.pockyl.diegesis.api.client.DiegesisParticles.SMOKE, new Vector3f(sheetCentre(view)).add(0.0F, 1.2F, 0.0F),
+            view.spawnParticles(com.pockyl.diegesis.api.client.DiegesisParticles.SMOKE, onSheet(view, 0.0F, 1.2F, 0.0F),
                     new Vector3f(0.0F, 2.0F, 0.0F), 0.6F, 4, 0);
         }
     }
@@ -727,6 +739,69 @@ public final class ResearchBehavior implements StationBehavior {
         Quads.box(pose, buffers, WHITE, -r, y0, z - cut, r, y1, z + cut, 0.0F, 0.0F, 1.0F, 1.0F, argb);
         Quads.box(pose, buffers, WHITE, -cut, y0, z - r, cut, y1, z + r, 0.0F, 0.0F, 1.0F, 1.0F, argb);
         Quads.box(pose, buffers, WHITE, -r * 0.72F, y0, z - r * 0.72F, r * 0.72F, y1, z + r * 0.72F, 0.0F, 0.0F, 1.0F, 1.0F, argb);
+    }
+
+    // ---- The stand: while the table is worked the sheet rises off it on a board tilted towards the player, so the note reads large.
+
+    /** Where the sheet's middle goes from its place on the table, scene pixels; its tilt, degrees; how much larger it grows. */
+    private static final float STAND_UP = 5.2F;
+    private static final float STAND_FORWARD = -5.3F;
+    static final float STAND_TILT = -45.0F;
+    private static final float STAND_SCALE = 1.12F;
+    private static final float STAND_TIME = 0.4F;
+    /** The board's margins round the parchment, its own pixels: the sides and near edge, and the far edge (room for a word). */
+    private static final float BOARD_RIM = 0.5F;
+    private static final float BOARD_HEAD = 2.6F;
+    private float stand;
+    private float placedStand = -1.0F;
+
+    private static float eased(float t) {
+        return t * t * (3 - 2 * t);
+    }
+
+    /** Raises the sheet (and the note's slot on it) onto its stand while the table is worked, lays it back on the table after. */
+    private void standUp(StationView view, float dt) {
+        float step = dt / STAND_TIME;
+        stand = drawerWanted ? Math.min(1.0F, stand + step) : Math.max(0.0F, stand - step);
+        // Moved only when it has moved, as the drawer.
+        if (stand == placedStand) {
+            return;
+        }
+        placedStand = stand;
+        float eased = eased(stand);
+        view.node("sheet").ifPresent(node -> {
+            node.moveTo(SHIFT.x, SHIFT.y + STAND_UP * eased, SHIFT.z + STAND_FORWARD * eased, 0.0F);
+            node.rotateTo(STAND_TILT * eased, 0.0F, 0.0F, 0.0F);
+            node.scaleTo(1.0F + (STAND_SCALE - 1.0F) * eased, 0.0F);
+        });
+    }
+
+    /**
+     * The stand, in the sheet's own pixels: a greatwood board under the parchment with a lip along its near edge that holds it,
+     * and two legs from the board's far corners straight down to the tabletop.
+     */
+    private void paintStand(PoseStack pose, MultiBufferSource buffers) {
+        int wood = 0xFFFFFFFF;
+        float side = SHEET / 2.0F + BOARD_RIM;
+        float far = SHEET / 2.0F + BOARD_HEAD;
+        Quads.box(pose, buffers, PLANK, -side, -0.5F, -side, side, 0.0F, far, 0.0F, 0.0F, 0.5F, 0.5F, wood);
+        Quads.box(pose, buffers, DARK_WOOD, -side, 0.0F, -side, side, 0.45F, -side + 0.4F, 0.0F, 0.0F, 0.45F, 0.05F, wood);
+        float eased = eased(stand);
+        double tilt = Math.toRadians(STAND_TILT * eased);
+        float scale = 1.0F + (STAND_SCALE - 1.0F) * eased;
+        for (float x : new float[]{-side + 0.8F, side - 1.4F}) {
+            float z = far - 1.4F;
+            // How high over the tabletop that corner stands, scene pixels: the sheet's lift and the corner turned with the board.
+            float high = STAND_UP * eased + scale * (float) (-0.5F * Math.cos(tilt) - z * Math.sin(tilt));
+            if (high <= 0.05F) {
+                continue;
+            }
+            pose.pushPose();
+            pose.translate(x, -0.5F, z);
+            pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-STAND_TILT * eased));
+            Quads.box(pose, buffers, DARK_WOOD, 0.0F, -high / scale, -0.3F, 0.6F, 0.0F, 0.3F, 0.0F, 0.0F, 0.05F, 0.3F, wood);
+            pose.popPose();
+        }
     }
 
     // ---- The drawer of vials.
@@ -856,8 +931,7 @@ public final class ResearchBehavior implements StationBehavior {
             trailFrom = null;
             return;
         }
-        Vector3f centre = sheetCentre(view);
-        view.cursorOn(centre.y + 0.6F).ifPresent(point -> {
+        cursorOnSheet(view, 0.6F).map(local -> onSheet(view, local.x, local.y, local.z)).ifPresent(point -> {
             boolean moved = trailFrom == null || trailFrom.distance(point) > 0.25F;
             if (!moved || trailWait > 0) {
                 return;
@@ -877,10 +951,15 @@ public final class ResearchBehavior implements StationBehavior {
         if (held == null || !view.isInUse()) {
             return;
         }
-        Vector3f centre = sheetCentre(view);
-        view.cursorOn(centre.y + 0.6F).ifPresent(point -> {
+        cursorOnSheet(view, 0.6F).ifPresent(local -> {
+            // Over the sheet and lying as it lies, however the stand tilts it.
+            Vector3f point = onSheet(view, local.x, local.y, local.z);
             float bob = 0.1F * (float) Math.sin(clock * 3.0F);
-            Quads.flat(pose, buffers, ThaumClient.texture(held), point.x, point.y + bob, point.z, 0.75F, 0xE0000000 | ThaumClient.colour(held));
+            pose.pushPose();
+            pose.translate(point.x, point.y, point.z);
+            pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(STAND_TILT * eased(stand)));
+            Quads.flat(pose, buffers, ThaumClient.texture(held), 0.0F, bob, 0.0F, 0.75F, 0xE0000000 | ThaumClient.colour(held));
+            pose.popPose();
         });
     }
 

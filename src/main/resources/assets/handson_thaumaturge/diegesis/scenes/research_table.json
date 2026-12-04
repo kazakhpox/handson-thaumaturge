@@ -45,39 +45,7 @@
       }
     },
     {
-      "id": "note",
-      "pos": [
-        8,
-        16.02,
-        9.8
-      ],
-      "slot": {
-        "slot": "note[0]",
-        "display": "hidden",
-        "size": 12.0,
-        "idle_highlight": 0.0,
-        "highlight": false,
-        "item_size": 0.5
-      },
-      "$comment": "The note's slot over the whole sheet: put a note down here, or take the sealed scroll when it is done (code enables it only then). No item is drawn here, not even the one about to be put down: the pale sheet shows the place."
-    },
-    {
-      "id": "note_take",
-      "$comment": "The same slot at the seal in the sheet's near corner: takes the note while it is worked on, clear of the hexes.",
-      "pos": [
-        3.0,
-        16.02,
-        4.6
-      ],
-      "slot": {
-        "slot": "note[0]",
-        "display": "hidden",
-        "size": 2.0,
-        "idle_highlight": 0.4
-      }
-    },
-    {
-      "$comment": "The note's puzzle, painted by code on parchment lying on the table; a click writes or rubs out on the hex under the cursor.",
+      "$comment": "The note's puzzle, painted by code on parchment; while the table is worked it stands up on a board tilted towards the player at the table's near edge (code moves and turns it). A click writes or rubs out on the hex under the cursor. The note's slot rides on it: over the whole sheet, and at the seal in its near corner.",
       "id": "sheet",
       "pos": [
         8,
@@ -95,7 +63,41 @@
           0.2,
           6
         ]
-      }
+      },
+      "children": [
+        {
+          "id": "note",
+          "pos": [
+            0,
+            0.02,
+            0.0
+          ],
+          "slot": {
+            "slot": "note[0]",
+            "display": "hidden",
+            "size": 12.0,
+            "idle_highlight": 0.0,
+            "highlight": false,
+            "item_size": 0.5
+          },
+          "$comment": "The note's slot over the whole sheet: put a note down here, or take the sealed scroll when it is done (code enables it only then). No item is drawn here, not even the one about to be put down: the pale sheet shows the place."
+        },
+        {
+          "id": "note_take",
+          "$comment": "The same slot at the seal in the sheet's near corner: takes the note while it is worked on, clear of the hexes.",
+          "pos": [
+            -5.0,
+            0.02,
+            -5.2
+          ],
+          "slot": {
+            "slot": "note[0]",
+            "display": "hidden",
+            "size": 2.0,
+            "idle_highlight": 0.4
+          }
+        }
+      ]
     },
     {
       "id": "drawer",
