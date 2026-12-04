@@ -14,7 +14,8 @@ the [Diegesis](https://modrinth.com/mod/diegesis-api) library in the spirit of
   crafts through Thaumaturge's own workbench menu: arcane and vanilla recipes, research gates, wand and crystal payment.
 - **The research table** (either half opens it; like a furnace it is always worked from its front, the side that puts the
   inkwell in the far left corner). You stand before it as at a desk:
-  - **The note is the parchment in the middle.** With no note, a pale sheet shows where one goes. On the open sheet lie
+  - **The note is the parchment in the middle.** While the table is open, it stands up towards you on a board tilted at 45°,
+    so the hexes are large enough to read on a small screen. With no note, a pale sheet shows where one goes. On the open sheet lie
     Thaumaturge's hex grid, the aspects written in and the lines of the chains that connect. Take an unfinished note by the
     wax seal in its corner, clear of the hexes.
   - **The aspects are vials in the drawer** under the left of the tabletop, which slides out when you open the table: one vial
@@ -25,17 +26,17 @@ the [Diegesis](https://modrinth.com/mod/diegesis-api) library in the spirit of
   - **The mixing tray** stands in front of the inkwell, in brass: right click puts an aspect in it, its button combines the
     two (shift-click on a compound fills it with its parts, with the research for it).
   - **The guide to mixtures** is a recipe book as in Hands-On Vanilla, dressed as the Thaumonomicon. It lies shut on the right
-    of the table; a click opens it in the air over the table, its leaves turn, and each aspect sits on a small hexagon so it
+    of the table; a click opens it in the air beside the board, its leaves turn, and each aspect sits on a small hexagon so it
     stands out from the paper.
-  - Out of ink, the table says so in front of the parchment.
+  - Out of ink, the table says so on the parchment's top margin.
 - **Nothing replaced.** Sneaking + use keeps Thaumaturge's own screens. The items stay in the blocks' own inventories;
   the research table's actions call the table's own methods, so ink, costs, aids and copying are all Thaumaturge's.
 
 | The arcane workbench | The research table |
 |---|---|
-| ![The arcane workbench](docs/workbench.png) | ![The research table: the drawer of vials, the note, the mixing tray](docs/research.png) |
+| ![The arcane workbench](docs/workbench.png) | ![The research table: the drawer of vials, the note on its board, the mixing tray](docs/research.png) |
 | **The guide to mixtures** | **A finished note sealed** |
-| ![The guide to mixtures open over the table](docs/research_book.png) | ![The note rolled up and sealed](docs/sealing.gif) |
+| ![The guide to mixtures open beside the board](docs/research_book.png) | ![The note rolled up and sealed](docs/sealing.gif) |
 
 ## Requirements
 

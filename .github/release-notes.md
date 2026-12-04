@@ -1,5 +1,8 @@
 Thaumaturge's arcane workbench and research table open right in the world, as the crafting table of Hands-On Vanilla does.
 
+**New in 0.2.4:**
+- Research table: the note stands up on a wooden board tilted at 45° towards you while the table is open, about three and a half times larger on screen, so the hexes and aspects are easy to read on a small screen (a Steam Deck, say). Writing, rubbing out, sealing and taking the note all happen on the board. The open guide floats beside the board; the out-of-ink note is written on the parchment's top margin.
+
 **New in 0.2.3:**
 - Research table: over the hotbar only the scribing tools and research notes from the inventory (and one empty place to put things back), so a full inventory no longer covers the table. The hotbar stays whole.
 
@@ -24,6 +27,9 @@ Thaumaturge's arcane workbench and research table open right in the world, as th
 Sneaking + use keeps Thaumaturge's own screen. The recipe book's textures come from Hands-On Vanilla by Pocky (MIT, see THIRD_PARTY_NOTICES.txt).
 
 ---
+
+**Новое в 0.2.4:**
+- Стол исследований: пока стол открыт, записка встаёт на деревянную подставку под 45° к игроку и на экране становится примерно в три с половиной раза больше, так что гексы и аспекты легко читать на маленьком экране (например, на Steam Deck). Запись, стирание, печать и забор записки — всё на подставке. Раскрытый справочник парит сбоку от подставки, надпись «нет чернил» — на верхнем поле пергамента.
 
 **Новое в 0.2.3:**
 - Стол исследований: над хотбаром из инвентаря показываются только письменные принадлежности и записки исследований (и одно пустое место, чтобы положить вещь обратно), так что полный инвентарь больше не закрывает стол. Хотбар показывается целиком.
